@@ -17,8 +17,17 @@ function Repair-Windows {
 do {
     # Interface to be used for the script
     Write-host ""
-    Write-host "Welcome to the PSAssist script. Please select an option from the menu below:"
-    Write-host "1. Repair Windows"
+    Write-host "Welcome to the PSAssist script. Please select an option from the menu below:" -ForegroundColor Cyan
+    Write-host "[1] Full system diagnostic" -ForegroundColor Cyan
+    Write-host "[2] Storage check" -ForegroundColor Cyan
+    Write-host "[3] Windows health and repair (Could take more than 1 hour)" -ForegroundColor Cyan
+    Write-host "[4] Disk health and repair" -ForegroundColor Cyan
+    Write-host "[5] Network troubleshooting" -ForegroundColor Cyan
+    Write-host "[6] System performance check" -ForegroundColor Cyan
+    Write-host "[7] Security and Windows Defender" -ForegroundColor Cyan
+    Write-host "[8] Windows Update" -ForegroundColor Cyan
+    Write-host "[9] Run all checks and repairs (Could take more than 1 hour)" -ForegroundColor Cyan
+    Write-host "[0]" -ForegroundColor Red -NoNewline ; Write-Host " Exit" -ForegroundColor Cyan
     Write-host ""
 
     $choice = Read-host "Enter your choice to continue"

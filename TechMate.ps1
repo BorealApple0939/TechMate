@@ -5,6 +5,13 @@ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
 }
 
 Function Get-RAMUsage {
+    <#
+    .SYNOPSIS
+    Get-RAMUsage retrieves the total and used RAM on the system.
+    .DESCRIPTION
+    This function uses Get-CimInstance to retrieve information about the operating system, including total visible memory and free physical memory.
+    It calculates the total and used RAM in gigabytes before displaying the results.
+    #>
     $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem
     $totalRAM = [math]::Round($osInfo.TotalVisibleMemorySize / 1MB, 2)
     $usedRAM = [math]::Round(($osInfo.TotalVisibleMemorySize - $osInfo.FreePhysicalMemory) / 1MB, 2)
@@ -15,6 +22,13 @@ Function Get-RAMUsage {
 }
 
 Function Get-CPUUsage {
+    <#
+    .SYNOPSIS
+    Get-CPUUsage retrieves the average CPU load over a period of 10 seconds.
+    .DESCRIPTION
+    This function samples the CPU load percentage every second for 10 seconds using Get-WmiObject and calculates the average load.
+    It then displays the average CPU load percentage.
+    #>
     Write-Host "Calculating CPU average load over 10 seconds..." -ForegroundColor Yellow
     $cpuSamples = for ($i = 0; $i -lt 10; $i++) {
         Start-Sleep -Seconds 1
@@ -27,6 +41,14 @@ Function Get-CPUUsage {
 }
 
 function Get-FreeDiskSpace {
+    <#
+    .SYNOPSIS
+    Get-FreeDiskSpace retrieves the free disk space for all volumes with a drive letter.
+    .DESCRIPTION
+    This function uses Get-Volume to retrieve information about all volumes on the system.
+    It filters the volumes to include only those with a drive letter and displays the drive letter, free space, total size, and percentage of free space.
+    If the free space is below certain thresholds, it displays a warning message.
+    #>
     Write-Host "----------------------------------------" -ForegroundColor Green
     Get-Volume
         | Where-Object {$null -ne $_.DriveLetter}
@@ -45,6 +67,13 @@ function Get-FreeDiskSpace {
 }
 
 function Repair-Windows {
+    <#
+    .SYNOPSIS
+    Repair-Windows runs DISM and SFC to repair Windows system files.
+    .DESCRIPTION
+    This function uses Start-Process to run DISM with the /restorehealth option and SFC with the /scannow option.
+    It waits for each process to complete before proceeding to the next.
+    #>
     Write-Host "Repair Windows option selected. This will run DISM and SFC to repair Windows system files."
     Start-Process -FilePath "dism.exe" -ArgumentList "/online /cleanup-image /restorehealth" -Wait
     Start-Process -FilePath "sfc.exe" -ArgumentList "/scannow" -Wait
@@ -55,6 +84,7 @@ function Repair-Windows {
 ############################################################################
 
 do {
+    Clear-Host
     # Interface to be used for the script
     Write-host ""
     Write-host "Welcome to the PSAssist script. Please select an option from the menu below:" -ForegroundColor Cyan
@@ -99,6 +129,8 @@ do {
         }
         default {
             Write-host "Invalid choice. Please select a valid option." -ForegroundColor Red
+            Start-Sleep -Seconds 2
+            Read-host "Press ENTER to continue"
         }
     }
 } while ($choice -ne "0")

@@ -4,6 +4,46 @@ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
     exit
 }
 
+Function Get-RAMUsage {
+    $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem
+    $totalRAM = [math]::Round($osInfo.TotalVisibleMemorySize / 1MB, 2)
+    $usedRAM = [math]::Round(($osInfo.TotalVisibleMemorySize - $osInfo.FreePhysicalMemory) / 1MB, 2)
+    Remove-Variable osInfo
+
+    Write-Host "Total RAM: $totalRAM GB" -ForegroundColor Green
+    Write-Host "Used RAM: $usedRAM GB" -ForegroundColor Green
+}
+
+Function Get-CPUUsage {
+    Write-Host "Calculating CPU average load over 10 seconds..." -ForegroundColor Yellow
+    $cpuSamples = for ($i = 0; $i -lt 10; $i++) {
+        Start-Sleep -Seconds 1
+        Get-WmiObject Win32_Processor | Measure-Object -Property LoadPercentage -Average | Select-Object -ExpandProperty Average
+    }
+    $cpuAverage = [math]::Round(($cpuSamples | Measure-Object -Average).Average, 3)
+
+    Write-Host "CPU average load over 10 seconds: $cpuAverage%" -ForegroundColor Green
+    Clear-Variable -Name cpuSamples
+}
+
+function Get-FreeDiskSpace {
+    Write-Host "----------------------------------------" -ForegroundColor Green
+    Get-Volume
+        | Where-Object {$null -ne $_.DriveLetter}
+        | Foreach-Object {
+            Write-Host "Drive Letter: $($_.DriveLetter), " -NoNewline -ForegroundColor Green
+            Write-Host "Free Space: $([math]::Round($_.SizeRemaining / 1GB, 2)) GB, " -NoNewline -ForegroundColor Green
+            Write-Host "Total Size: $([math]::Round($_.Size / 1GB, 2)) GB, " -NoNewline -ForegroundColor Green
+            Write-Host "Percentage Free: $([math]::Round(($_.SizeRemaining / $_.Size) * 100, 2))%" -ForegroundColor Green
+            if ($_.SizeRemaining -lt 5GB) {
+                Write-Host "Warning: Critical low disk space on drive $($_.DriveLetter)" -ForegroundColor Red
+            } elseif ($_.SizeRemaining -lt 15GB) {
+                Write-Host "Warning: Low disk space on drive $($_.DriveLetter)" -ForegroundColor Yellow
+            }
+            Write-Host "----------------------------------------" -ForegroundColor Green
+    }
+}
+
 function Repair-Windows {
     Write-Host "Repair Windows option selected. This will run DISM and SFC to repair Windows system files."
     Start-Process -FilePath "dism.exe" -ArgumentList "/online /cleanup-image /restorehealth" -Wait

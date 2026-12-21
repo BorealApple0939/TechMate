@@ -4,6 +4,28 @@ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
     exit
 }
 
+function Get-PhysicalDiskInfo {
+    <#
+    .SYNOPSIS
+    Get-PhysicalDiskInfo retrieves information about physical disks on the system.
+    .DESCRIPTION
+    This function uses Get-PhysicalDisk to retrieve information about all physical disks on the system.
+    It displays the disk name, media type, capacity, health status, and operational status.
+    If a disk is not healthy, it displays a warning message.
+    #>
+    Write-Host "----------------------------------------"
+    Get-PhysicalDisk | ForEach-Object {
+        Write-Host "Disk: $($_.FriendlyName)" -ForegroundColor Green
+        Write-Host "Type: $($_.MediaType)" -ForegroundColor Green
+        Write-Host "Capacity: $([math]::Round($_.Size / 1GB, 2)) GB" -ForegroundColor Green
+        Write-Host "Health: $($_.HealthStatus)" -ForegroundColor Green -NoNewline ; Write-Host " (Operational Status: $($_.OperationalStatus))" -ForegroundColor Green
+        if ($_.HealthStatus -ne "Healthy") {
+            Write-Host "Warning: Disk $($_.FriendlyName) is not healthy!" -ForegroundColor Red
+        }
+        Write-Host "----------------------------------------"
+    }
+}
+
 Function Get-RAMUsage {
     <#
     .SYNOPSIS

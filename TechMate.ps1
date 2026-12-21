@@ -9,16 +9,30 @@ Function Get-RAMUsage {
     .SYNOPSIS
     Get-RAMUsage retrieves the total and used RAM on the system.
     .DESCRIPTION
-    This function uses Get-CimInstance to retrieve information about the operating system, including total visible memory and free physical memory.
+    This function uses Get-CimInstance to retrieve information about the operating system, including total visible memory, free physical memory and calculates the free RAM percentage.
     It calculates the total and used RAM in gigabytes before displaying the results.
+    If the free RAM percentage is below certain thresholds, it displays a warning message.
     #>
     $osInfo = Get-CimInstance -ClassName Win32_OperatingSystem
+
     $totalRAM = [math]::Round($osInfo.TotalVisibleMemorySize / 1MB, 2)
     $usedRAM = [math]::Round(($osInfo.TotalVisibleMemorySize - $osInfo.FreePhysicalMemory) / 1MB, 2)
+    $freeRAM = [math]::Round($osInfo.FreePhysicalMemory / 1MB, 2)
+    $freeRAMPercentage = [math]::Round(($osInfo.FreePhysicalMemory / $osInfo.TotalVisibleMemorySize) * 100, 2)
+
     Remove-Variable osInfo
 
     Write-Host "Total RAM: $totalRAM GB" -ForegroundColor Green
     Write-Host "Used RAM: $usedRAM GB" -ForegroundColor Green
+    Write-Host "Free RAM Percentage: $freeRAMPercentage%" -ForegroundColor Green
+
+    if ($freeRAMPercentage -lt 5 -or $freeRAM -lt 0.5) {
+        Write-Host "Critical: Extremely low available RAM!" -ForegroundColor Red
+    } elseif ($freeRAMPercentage -lt 10) {
+        Write-Host "Warning: Low available RAM" -ForegroundColor Yellow
+    } else {
+        Write-Host "RAM status: Healthy" -ForegroundColor Green
+    }
 }
 
 Function Get-CPUUsage {

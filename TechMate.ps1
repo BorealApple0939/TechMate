@@ -4,7 +4,7 @@ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
     exit
 }
 
-function Get-Uptime {
+function Get-UptimeDays {
     <#
     .SYNOPSIS
     Get-Uptime retrieves the system uptime.

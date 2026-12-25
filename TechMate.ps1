@@ -4,6 +4,18 @@ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
     exit
 }
 
+function Get-Uptime {
+    <#
+    .SYNOPSIS
+    Get-Uptime retrieves the system uptime.
+    .DESCRIPTION
+    This function uses Get-Uptime to retrieve the total uptime of the system in days.
+    #>
+    $uptime = [math]::Round((Get-Uptime | Select-Object -ExpandProperty TotalDays), 2)
+    Write-Host "$uptime days since last reboot" -ForegroundColor Green
+
+}
+
 function Get-PhysicalDiskInfo {
     <#
     .SYNOPSIS

@@ -173,26 +173,65 @@ do {
     $choice = Read-host "Enter your choice to continue"
     switch ($choice) {
         "1" {
-            Write-host "Full system diagnostic (45+ minutes)" -ForegroundColor Green
-            Repair-Windows
+            Write-host "Full system diagnostic" -ForegroundColor Cyan
+            #TODO do all of the following checks
+            Get-FreeDiskSpace
+            #Windows health check (only check) ; SFC / DISM
+            Get-PhysicalDiskInfo
+            Get-RAMUsage
+            Get-CPUUsage
+            Get-UptimeDays
+            #Network connectivity
+            #Windows Update status
+            #Event log analysis
+            #Startup programs
+            #Windows Defender status
+            #Battery health
+            #System information
+            #Pending restart
+            #Secure boot status
+            Read-host "Press ENTER to continue"
         }
         "2" {
-            Write-host "Storage check" -ForegroundColor Green
+            Write-host "Storage check" -ForegroundColor Cyan
+            Get-FreeDiskSpace
+            #TODO: Add menu for storage check options (e.g., check disk, defragmentation, etc.)
+            Read-host "Press ENTER to continue"
         }
         "3" {
-            Write-host "Windows health and repair" -ForegroundColor Green
+            Write-host "Windows health and repair (Could take more than 1 hour)" -ForegroundColor Cyan
+            Repair-Windows
+            Read-host "Press ENTER to continue"
         }
         "4" {
-            Write-host "Disk health and repair" -ForegroundColor Green
+            Write-host "Disk health and repair" -ForegroundColor Cyan
+            #TODO
+            Read-host "Press ENTER to continue"
         }
         "5" {
-            Write-host "Network troubleshooting" -ForegroundColor Green
+            Write-host "Network troubleshooting" -ForegroundColor Cyan
+            #TODO
+            Read-host "Press ENTER to continue"
         }
         "6" {
-            Write-host "System performance check" -ForegroundColor Green
+            Write-host "System performance check" -ForegroundColor Cyan
+            #TODO
+            Read-host "Press ENTER to continue"
         }
         "7" {
-            Write-host "Security and Windows Defender" -ForegroundColor Green
+            Write-host "Security and Windows Defender" -ForegroundColor Cyan
+            #TODO
+            Read-host "Press ENTER to continue"
+        }
+        "9"{
+            Write-host "Running all checks and repairs (Could take more than 1 hour)" -ForegroundColor Cyan
+            Write-host "Storage check" -ForegroundColor Cyan
+            Write-host "Windows health and repair" -ForegroundColor Cyan
+            Write-host "Disk health and repair" -ForegroundColor Cyan
+            Write-host "Network troubleshooting" -ForegroundColor Cyan
+            Write-host "System performance check" -ForegroundColor Cyan
+            Write-host "Security and Windows Defender" -ForegroundColor Cyan
+            Read-host "Press ENTER to continue"
         }
         "0" {
             Write-host "Exiting the script." -ForegroundColor Red

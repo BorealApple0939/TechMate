@@ -138,7 +138,12 @@ function Get-WindowsUpdateStatus {
     $searcher = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()
     $result = $searcher.Search("IsInstalled=0 and IsHidden=0")
 
-    Write-Host "Available updates: $($result.Updates.Count)"
+    if($result.Updates.Count -eq 0) {
+        Write-Host "No updates available from Windows." -ForegroundColor Green
+        return
+    }
+
+    Write-Host "Available updates: $($result.Updates.Count)" -ForegroundColor Yellow
     foreach ($update in $result.Updates) {
         $category = ($update.Categories | Select-Object -First 1).Name
         if ($update.Type -eq 2) {

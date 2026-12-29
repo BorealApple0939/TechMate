@@ -127,6 +127,31 @@ function Repair-Windows {
     Start-Process -FilePath "sfc.exe" -ArgumentList "/scannow" -Wait
 }
 
+function Get-WindowsUpdateStatus {
+    <#
+    .SYNOPSIS
+    Get-WindowsUpdateStatus retrieves the status of Windows updates.
+    .DESCRIPTION
+    This function uses the Microsoft.Update.Session COM object to create an update searcher and search for available updates.
+    It displays the number of available updates and lists each update with its category and KB article IDs.
+    #>
+
+    # Located at :
+    # https://powershellfaqs.com/check-for-windows-updates-using-powershell/
+    $searcher = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()
+    $result = $searcher.Search("IsInstalled=0 and IsHidden=0")
+
+    Write-Host "Available updates: $($result.Updates.Count)"
+    foreach ($update in $result.Updates) {
+        $category = ($update.Categories | Select-Object -First 1).Name
+        if ($update.Type -eq 2) {
+            Write-Host "    [$category] Driver update" -ForegroundColor Yellow
+        } else {
+            Write-Host "    [$category] KB$($update.KBArticleIDs -join ', KB')" -ForegroundColor Yellow
+        }
+    }
+}
+
 ############################################################################
 #==========================================================================#
 ############################################################################

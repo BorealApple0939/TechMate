@@ -54,8 +54,6 @@ Function Get-RAMUsage {
     $freeRAM = [math]::Round($osInfo.FreePhysicalMemory / 1MB, 2)
     $freeRAMPercentage = [math]::Round(($osInfo.FreePhysicalMemory / $osInfo.TotalVisibleMemorySize) * 100, 2)
 
-    Remove-Variable osInfo
-
     Write-Host "Total RAM: $totalRAM GB" -ForegroundColor Green
     Write-Host "Used RAM: $usedRAM GB" -ForegroundColor Green
     Write-Host "Free RAM Percentage: $freeRAMPercentage%" -ForegroundColor Green
@@ -85,7 +83,6 @@ Function Get-CPUUsage {
     $cpuAverage = [math]::Round(($cpuSamples | Measure-Object -Average).Average, 3)
 
     Write-Host "CPU average load over 10 seconds: $cpuAverage%" -ForegroundColor Green
-    Clear-Variable -Name cpuSamples
 }
 
 function Get-FreeDiskSpace {
